@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Request Stok - MKS Stock</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #F3F4F6; color: #1F2937; }
+        
+        /* Sidebar */
+        .sidebar { width: 260px; background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%); color: white; position: fixed; height: 100vh; overflow-y: auto; }
+        .sidebar-header { padding: 24px 20px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .logo { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 700; }
+        .logo-icon { width: 32px; height: 32px; background: #3B82F6; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+        .nav-menu { padding: 20px 0; }
+        .nav-item { padding: 12px 20px; display: flex; align-items: center; gap: 12px; color: #94A3B8; text-decoration: none; margin: 4px 12px; border-radius: 12px; transition: all 0.2s ease; }
+        .nav-item:hover, .nav-item.active { background: rgba(59,130,246,0.2); color: white; }
+        .nav-item i { width: 22px; }
+        .user-info { position: absolute; bottom: 0; left: 0; right: 0; padding: 20px; border-top: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 12px; }
+        .user-avatar { width: 40px; height: 40px; background: #3B82F6; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; }
+        
+        /* Layout & Content */
+        .main-content { margin-left: 260px; padding: 20px; }
+        .topbar { background: white; border-radius: 20px; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .page-title h1 { font-size: 24px; font-weight: 600; margin-bottom: 4px; }
+        .page-title p { color: #6B7280; font-size: 14px; }
+        
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .data-table { background: white; border-radius: 20px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        .table-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        
+        /* Buttons & Forms */
+        .btn-primary { background: #3B82F6; color: white; border: none; padding: 12px 20px; border-radius: 12px; cursor: pointer; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-primary:hover { background: #2563EB; }
+        .btn-secondary { background: #F3F4F6; color: #1F2937; border: none; padding: 10px 20px; border-radius: 12px; cursor: pointer; }
+        .btn-danger { background: #EF4444; color: white; border: none; padding: 12px; border-radius: 12px; cursor: pointer; }
+        
+        select, input, textarea { width: 100%; padding: 12px; border: 1px solid #D1D5DB; border-radius: 12px; margin-bottom: 16px; font-family: inherit; font-size: 14px; background-color: white; }
+        label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; color: #4B5563; }
+        
+        .request-item-row { display: flex; gap: 10px; margin-bottom: 12px; align-items: center; }
+        .request-item-row select { flex: 2; margin-bottom: 0; }
+        .request-item-row input { flex: 1; margin-bottom: 0; }
+        
+        /* Request Cards */
+        .request-card { background: white; border-radius: 16px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); border-left: 4px solid #F59E0B; }
+        .request-card.disetujui { border-left-color: #10B981; }
+        .request-card.ditolak { border-left-color: #EF4444; }
+        
+        .card-header { display: flex; justify-content: space-between; margin-bottom: 12px; }
+        .badge { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 500; text-transform: capitalize; }
+        .badge-pending { background: #FEF3C7; color: #D97706; }
+        .badge-disetujui { background: #D1FAE5; color: #059669; }
+        .badge-ditolak { background: #FEE2E2; color: #DC2626; }
+        
+        .item-badge-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .item-badge { background: #EFF6FF; color: #1E40AF; padding: 4px 8px; border-radius: 8px; font-size: 12px; }
+
+        /* Toast Notification */
+        .toast { position: fixed; bottom: 20px; right: 20px; padding: 12px 20px; border-radius: 12px; z-index: 1100; animation: slideIn 0.3s ease; color: white; box-shadow: 0 10px 40px rgba(0,0,0,0.1); }
+        .toast-success { background: #10B981; }
+        .toast-error { background: #EF4444; }
+        .toast-info { background: #3B82F6; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    </style>
+</head>
+<body>
+    <div style="display: flex;">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon"><i class="fas fa-boxes"></i></div>
+                    <span>MKS Stock</span>
+                </div>
+            </div>
+            <nav class="nav-menu">
+                <a href="dashboard.html" class="nav-item">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </a>
+                <a href="stok.html" class="nav-item">
+                    <i class="fas fa-box"></i> Manajemen Stok
+                </a>
+                <a href="request-stock.html" class="nav-item active">
+                    <i class="fas fa-clipboard-list"></i> Request Stok
+                </a>
+                <a href="approval.html" class="nav-item">
+                    <i class="fas fa-check-double"></i> Persetujuan
+                </a>
+                <a href="purchase-order.html" class="nav-item">
+                    <i class="fas fa-shopping-cart"></i> Purchase Order
+                </a>
+            </nav>
+            <div class="user-info">
+                <div class="user-avatar" id="userAvatar">AD</div>
+                <span id="userName">Admin</span>
+                <i class="fas fa-sign-out-alt" onclick="logout()" style="margin-left: auto; cursor: pointer;"></i>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="topbar">
+                <div class="page-title">
+                    <h1>Request Stok Barang</h1>
+                    <p>Permintaan pengambilan stok barang untuk kebutuhan proyek lapangan</p>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="data-table">
+                    <div class="table-header">
+                        <h3><i class="fas fa-plus-circle" style="color: #3B82F6; margin-right: 8px;"></i> Buat Request Baru</h3>
+                    </div>
+                    <form id="requestForm">
+                        <label for="projectSelect">Pilih Proyek</label>
+                        <select id="projectSelect" required>
+                            <option value="">-- Pilih Proyek Terkait --</option>
+                        </select>
+
+                        <label>Item yang Diminta</label>
+                        <div id="itemsContainer">
+                            </div>
+                        <button type="button" class="btn-secondary" style="width: 100%; margin-bottom: 16px;" onclick="addItemRow()">
+                            <i class="fas fa-plus"></i> Tambah Item Barang
+                        </button>
+
+                        <label for="catatanRequest">Catatan / Alasan Permintaan</label>
+                        <textarea id="catatanRequest" placeholder="Tuliskan alasan penambahan atau detail lokasi pemasangan..." rows="3"></textarea>
+
+                        <button type="submit" class="btn-primary" style="width: 100%;">
+                            <i class="fas fa-paper-plane"></i> Kirim Permintaan Stok
+                        </button>
+                    </form>
+                </div>
+
+                <div>
+                    <div class="data-table" style="margin-bottom: 0;">
+                        <div class="table-header">
+                            <h3><i class="fas fa-history" style="color: #6B7280; margin-right: 8px;"></i> Histori Permintaan Anda</h3>
+                        </div>
+                        <div id="requestListContainer">
+                            </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Data & State Management
+        function getBarang() { return JSON.parse(localStorage.getItem('mks_barang')) || []; }
+        function getProjects() { return JSON.parse(localStorage.getItem('mks_projects')) || []; }
+        function getRequests() { return JSON.parse(localStorage.getItem('mks_requests')) || []; }
+        function getCurrentUser() { return JSON.parse(localStorage.getItem('mks_current_user')); }
+
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.innerHTML = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        // Setup Opsi Dropdown Proyek
+        function initFormOptions() {
+            const projects = getProjects();
+            const projectSelect = document.getElementById('projectSelect');
+            projectSelect.innerHTML = '<option value="">-- Pilih Proyek Terkait --</option>' + 
+                projects.map(p => `<option value="${p.id}" data-nama="${p.nama}">${p.kode} - ${p.nama}</option>`).join('');
+            
+            // Tambahkan baris item pertama secara otomatis
+            document.getElementById('itemsContainer').innerHTML = '';
+            addItemRow();
+        }
+
+        // Tambah baris form item barang baru
+        function addItemRow() {
+            const container = document.getElementById('itemsContainer');
+            const barangList = getBarang();
+            const rowIndex = container.children.length;
+
+            const row = document.createElement('div');
+            row.className = 'request-item-row';
+            row.innerHTML = `
+                <select class="item-barang-select" required>
+                    <option value="">-- Pilih Barang --</option>
+                    ${barangList.map(b => `<option value="${b.id}" data-nama="${b.nama}" data-satuan="${b.satuan}">${b.nama} (Stok: ${b.stok} ${b.satuan})</option>`).join('')}
+                </select>
+                <input type="number" class="item-jumlah-input" placeholder="Jml" min="1" required>
+                ${rowIndex > 0 ? '<button type="button" class="btn-danger" onclick="this.parentElement.remove()"><i class="fas fa-trash"></i></button>' : '<div style="width:40px"></div>'}
+            `;
+            container.appendChild(row);
+        }
+
+        // Render List Histori Request
+        function renderRequestList() {
+            const requests = getRequests();
+            const container = document.getElementById('requestListContainer');
+            
+            if (requests.length === 0) {
+                container.innerHTML = '<div style="text-align:center; padding:30px; color:#9CA3AF;"><i class="fas fa-folder-open" style="font-size:24px; margin-bottom:8px; display:block;"></i> Belum ada data permintaan.</div>';
+                return;
+            }
+
+            container.innerHTML = requests.map(req => {
+                const itemBadges = req.items.map(item => `
+                    <span class="item-badge">${item.barang_nama} <strong>x${item.jumlah}</strong></span>
+                `).join('');
+
+                return `
+                    <div class="request-card ${req.status}">
+                        <div class="card-header">
+                            <div>
+                                <strong style="font-size:15px; display:block; margin-bottom:2px;">${req.id}</strong>
+                                <small style="color:#6B7280;"><i class="fas fa-calendar-alt"></i> ${req.tanggal} &bull; Oleh: ${req.teknisi_nama}</small>
+                            </div>
+                            <span class="badge badge-${req.status}">${req.status}</span>
+                        </div>
+                        <p style="font-size:14px; font-weight:600; color:#1E3A8A; margin-bottom:4px;"><i class="fas fa-project-diagram"></i> ${req.project_nama}</p>
+                        ${req.catatan ? `<p style="font-size:13px; color:#4B5563; background:#F9FAFB; padding:6px 10px; border-radius:8px; margin:6px 0;"><em>"${req.catatan}"</em></p>` : ''}
+                        <div class="item-badge-list">
+                            ${itemBadges}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Submit Form Request
+        document.getElementById('requestForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const user = getCurrentUser();
+            const projectSelect = document.getElementById('projectSelect');
+            const selectedProjectOpt = projectSelect.options[projectSelect.selectedIndex];
+            
+            const itemRows = document.querySelectorAll('.request-item-row');
+            const itemsRequested = [];
+
+            let stockCheckPass = true;
+            const currentBarangList = getBarang();
+
+            itemRows.forEach(row => {
+                const selectElement = row.querySelector('.item-barang-select');
+                const selectedBarangOpt = selectElement.options[selectElement.selectedIndex];
+                const jumlahInput = parseInt(row.querySelector('.item-jumlah-input').value);
+                
+                if (selectElement.value) {
+                    const matchedBarang = currentBarangList.find(b => b.id === selectElement.value);
+                    if (matchedBarang && jumlahInput > matchedBarang.stok) {
+                        showToast(`Stok "${matchedBarang.nama}" tidak mencukupi (Tersedia: ${matchedBarang.stok})`, 'error');
+                        stockCheckPass = false;
+                    }
+
+                    itemsRequested.push({
+                        barang_id: selectElement.value,
+                        barang_nama: selectedBarangOpt.getAttribute('data-nama'),
+                        jumlah: jumlahInput,
+                        satuan: selectedBarangOpt.getAttribute('data-satuan')
+                    });
+                }
+            });
+
+            if (!stockCheckPass) return;
+            if (itemsRequested.length === 0) {
+                showToast('Mohon tambahkan minimal satu barang!', 'error');
+                return;
+            }
+
+            const allRequests = getRequests();
+            const newRequest = {
+                id: 'REQ' + String(allRequests.length + 1).padStart(3, '0'),
+                project_id: projectSelect.value,
+                project_nama: selectedProjectOpt.getAttribute('data-nama'),
+                teknisi_id: user ? user.id : 99,
+                teknisi_nama: user ? user.nama : 'Teknisi Lapangan',
+                tanggal: new Date().toISOString().split('T')[0],
+                status: 'pending',
+                items: itemsRequested,
+                catatan: document.getElementById('catatanRequest').value
+            };
+
+            allRequests.unshift(newRequest);
+            localStorage.setItem('mks_requests', JSON.stringify(allRequests));
+            
+            showToast(`Sukses membuat request ${newRequest.id}!`, 'success');
+            
+            // Reset Form & Refresh Tampilan
+            document.getElementById('catatanRequest').value = '';
+            initFormOptions();
+            renderRequestList();
+        });
+
+        // User & Auth Functions
+        function logout() {
+            localStorage.setItem('mks_current_user', JSON.stringify(null));
+            window.location.href = 'index.html';
+        }
+
+        function checkAuth() {
+            const user = getCurrentUser();
+            if (!user) {
+                window.location.href = 'index.html';
+                return false;
+            }
+            document.getElementById('userAvatar').textContent = user.avatar;
+            document.getElementById('userName').textContent = user.nama;
+            return true;
+        }
+
+        // Jalankan saat halaman dibuka
+        if (checkAuth()) {
+            initFormOptions();
+            renderRequestList();
+        }
+    </script>
+</body>
+</html>

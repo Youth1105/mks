@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Persetujuan - MKS Stock</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">...</aside>
+        <main class="main-content">
+            <div class="topbar"><div class="page-title"><h1>Persetujuan</h1><p>Setujui atau tolak permintaan stok dari teknisi</p></div></div>
+
+            <div class="filter-bar">
+                <button class="btn-secondary" onclick="filterRequests('all')">Semua</button>
+                <button class="btn-secondary" onclick="filterRequests('pending')">Pending</button>
+                <button class="btn-secondary" onclick="filterRequests('disetujui')">Disetujui</button>
+                <button class="btn-secondary" onclick="filterRequests('ditolak')">Ditolak</button>
+            </div>
+
+            <div id="requestsContainer"></div>
+        </main>
+    </div>
+
+    <script>
+        let currentFilter = 'all';
+        
+        function renderRequests() {
+            let requests = getRequests();
+            if (currentFilter !== 'all') {
+                requests = requests.filter(r => r.status === currentFilter);
+            }
+            
+            const container = document.getElementById('requestsContainer');
+            if (requests.length === 0) {
+                container.innerHTML = '<div class="empty-state"><i class="fas fa-inbox"></i><p>Tidak ada permintaan</p></div>';
+                return;
+            }
+            
+            container.innerHTML = requests.map(req => `
+                <div class="request-card ${req.status}">
+                    <div class="request-header">
+                        <span class="request-id">${req.id}</span>
+                        <span class="request-date">${req.tanggal}</span>
+                    </div>
+                    <div><strong>${req.project_nama}</strong></div>
+                    <div><small>Teknisi: ${req.teknisi_nama}</small></div>
+                    <div class="request-items">
+                        ${req.items.map(i => `<div class="request-item"><span>${i.barang_nama}</span><span>${i.jumlah} ${i.satuan}</span></div>`).join('')}
+                    </div>
+                    ${req.catatan ? `<div class="catatan"><small>Catatan: ${req.catatan}</small></div>` : ''}
+                    ${req.status === 'pending' ? `
+                        <div class="request-actions">
+                            <button class="btn-success" onclick="approveRequest('${req.id}')">? Setujui</button>
+                            <button class="btn-danger" onclick="rejectRequest('${req.id}')">? Tolak</button>
+                        </div>
+                    ` : `
+                        <div class="status-badge">
+                            <span class="badge ${req.status === 'disetujui' ? 'badge-success' : 'badge-danger'}">
+                                ${req.status === 'disetujui' ? 'Disetujui' : 'Ditolak'}
+                            </span>
+                        </div>
+                    `}
+                </div>
+            `).join('');
+        }
+        
+        function filterRequests(status) {
+            currentFilter = status;
+            renderRequests();
+            
+            document.querySelectorAll('.filter-bar .btn-secondary').forEach(btn => {
+                btn.style.background = '#F3F4F6';
+                btn.style.color = '#1F2937';
+            });
+            event.target.style.background = '#3B82F6';
+            event.target.style.color = 'white';
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAuth();
+            updateSidebarByRole();
+            renderRequests();
+            updateNotificationBadge();
+        });
+    </script>
+    <script src="js/mock-data.js"></script>
+    <script src="js/notifications.js"></script>
+    <script src="js/stock.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

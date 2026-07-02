@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manajemen Stok - MKS Stock</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Copy semua style dari dashboard.html ke sini */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #F3F4F6; }
+        .sidebar { width: 260px; background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%); color: white; position: fixed; height: 100vh; }
+        .sidebar-header { padding: 24px 20px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .logo { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 700; }
+        .logo-icon { width: 32px; height: 32px; background: #3B82F6; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+        .nav-menu { padding: 20px 0; }
+        .nav-item { padding: 12px 20px; display: flex; align-items: center; gap: 12px; color: #94A3B8; text-decoration: none; margin: 4px 12px; border-radius: 12px; }
+        .nav-item:hover, .nav-item.active { background: rgba(59,130,246,0.2); color: white; }
+        .nav-item i { width: 22px; }
+        .user-info { position: absolute; bottom: 0; left: 0; right: 0; padding: 20px; border-top: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 12px; }
+        .user-avatar { width: 40px; height: 40px; background: #3B82F6; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; }
+        .main-content { margin-left: 260px; padding: 20px; }
+        .topbar { background: white; border-radius: 20px; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+        .page-title h1 { font-size: 24px; font-weight: 600; margin-bottom: 4px; }
+        .page-title p { color: #6B7280; font-size: 14px; }
+        .data-table { background: white; border-radius: 20px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .table-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+        .search-box { display: flex; align-items: center; background: #F3F4F6; border-radius: 40px; padding: 8px 16px; gap: 8px; }
+        .search-box input { border: none; background: none; outline: none; width: 250px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid #E5E7EB; }
+        th { color: #6B7280; font-weight: 500; font-size: 13px; }
+        tr:hover { background: #F9FAFB; }
+        .btn-primary { background: #3B82F6; color: white; border: none; padding: 10px 20px; border-radius: 12px; cursor: pointer; font-weight: 500; }
+        .btn-outline { background: transparent; border: 1px solid #D1D5DB; padding: 8px 16px; border-radius: 10px; cursor: pointer; }
+        .btn-danger { background: #EF4444; color: white; border: none; padding: 8px 16px; border-radius: 10px; cursor: pointer; }
+        .toast { position: fixed; bottom: 20px; right: 20px; padding: 12px 20px; border-radius: 12px; background: white; box-shadow: 0 10px 40px rgba(0,0,0,0.1); z-index: 1100; animation: slideIn 0.3s ease; }
+        .toast-success { background: #10B981; color: white; }
+        .toast-error { background: #EF4444; color: white; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000; }
+        .modal.active { display: flex; }
+        .modal-content { background: white; border-radius: 24px; width: 500px; max-width: 90%; padding: 24px; }
+        .modal-header { display: flex; justify-content: space-between; margin-bottom: 20px; }
+        .modal-body input, .modal-body textarea { width: 100%; padding: 12px; border: 1px solid #D1D5DB; border-radius: 12px; margin-bottom: 16px; font-family: inherit; }
+        .modal-buttons { display: flex; justify-content: flex-end; gap: 12px; margin-top: 20px; }
+        .stock-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+        .stock-dot.green { background: #10B981; }
+        .stock-dot.yellow { background: #F59E0B; }
+        .stock-dot.red { background: #EF4444; }
+    </style>
+</head>
+<body>
+    <div style="display: flex;">
+        <aside class="sidebar">
+            <div class="sidebar-header"><div class="logo"><div class="logo-icon"><i class="fas fa-boxes"></i></div><span>MKS Stock</span></div></div>
+            <nav class="nav-menu">
+                <a href="dashboard.html" class="nav-item"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                <a href="stok.html" class="nav-item active"><i class="fas fa-box"></i> Manajemen Stok</a>
+                <a href="request-stock.html" class="nav-item"><i class="fas fa-clipboard-list"></i> Request Stok</a>
+                <a href="approval.html" class="nav-item"><i class="fas fa-check-double"></i> Persetujuan</a>
+                <a href="purchase-order.html" class="nav-item"><i class="fas fa-shopping-cart"></i> Purchase Order</a>
+            </nav>
+            <div class="user-info"><div class="user-avatar" id="userAvatar">AD</div><span id="userName">Admin</span><i class="fas fa-sign-out-alt" onclick="logout()" style="margin-left: auto; cursor: pointer;"></i></div>
+        </aside>
+
+        <main class="main-content">
+            <div class="topbar">
+                <div class="page-title"><h1>Manajemen Stok</h1><p>Kelola data barang dan stok</p></div>
+                <button class="btn-primary" onclick="openAddItemModal()"><i class="fas fa-plus"></i> Tambah Barang</button>
+            </div>
+
+            <div class="data-table">
+                <div class="table-header">
+                    <div class="search-box"><i class="fas fa-search"></i><input type="text" id="searchInput" placeholder="Cari barang..."></div>
+                    <button class="btn-outline" onclick="renderStockTable()"><i class="fas fa-sync-alt"></i> Refresh</button>
+                </div>
+                <table style="width: 100%;">
+                    <thead>
+                        <tr><th>Kode</th><th>Nama Barang</th><th>Kategori</th><th>Stok</th><th>Lokasi</th><th>Aksi</th></tr>
+                    </thead>
+                    <tbody id="stockTableBody"></tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Stock Modal -->
+    <div id="addStockModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>Tambah Stok</h3><i class="fas fa-times" onclick="closeModal('addStockModal')" style="cursor: pointer;"></i></div>
+            <div class="modal-body">
+                <input type="hidden" id="addStockBarangId">
+                <p><strong>Barang:</strong> <span id="addStockBarangName"></span></p>
+                <input type="number" id="addStockJumlah" placeholder="Jumlah" min="1">
+                <textarea id="addStockCatatan" placeholder="Catatan"></textarea>
+            </div>
+            <div class="modal-buttons"><button class="btn-outline" onclick="closeModal('addStockModal')">Batal</button><button class="btn-primary" onclick="submitAddStock()">Simpan</button></div>
+        </div>
+    </div>
+
+    <!-- Add Item Modal -->
+    <div id="addItemModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>Tambah Barang Baru</h3><i class="fas fa-times" onclick="closeModal('addItemModal')" style="cursor: pointer;"></i></div>
+            <div class="modal-body">
+                <input type="text" id="newItemNama" placeholder="Nama Barang">
+                <input type="text" id="newItemKategori" placeholder="Kategori (sparepart/perangkat_it/konsumsi)">
+                <input type="text" id="newItemMerk" placeholder="Merk">
+                <input type="text" id="newItemLokasi" placeholder="Lokasi Rak">
+                <input type="text" id="newItemSatuan" placeholder="Satuan (unit/meter/pcs)" value="unit">
+                <input type="number" id="newItemMinimal" placeholder="Minimal Stok" value="5">
+            </div>
+            <div class="modal-buttons"><button class="btn-outline" onclick="closeModal('addItemModal')">Batal</button><button class="btn-primary" onclick="submitAddItem()">Simpan</button></div>
+        </div>
+    </div>
+
+    <script>
+        function getBarang() { return JSON.parse(localStorage.getItem('mks_barang')) || []; }
+        function saveBarang(data) { localStorage.setItem('mks_barang', JSON.stringify(data)); }
+        function getCurrentUser() { return JSON.parse(localStorage.getItem('mks_current_user')); }
+        
+        function showToast(message, type) {
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type || 'info'}`;
+            toast.innerHTML = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function addTransaction(jenis, barangId, barangNama, jumlah, referensi) {
+            let transactions = JSON.parse(localStorage.getItem('mks_transactions')) || [];
+            const currentUser = getCurrentUser();
+            transactions.unshift({
+                id: 'TRX' + String(transactions.length + 1).padStart(3, '0'),
+                tanggal: new Date().toISOString().split('T')[0],
+                jenis: jenis, barang_id: barangId, barang_nama: barangNama,
+                jumlah: jumlah, user: currentUser?.nama || 'System', referensi: referensi || '-'
+            });
+            localStorage.setItem('mks_transactions', JSON.stringify(transactions));
+        }
+
+        function addStock(barangId, jumlah, catatan) {
+            const barang = getBarang();
+            const item = barang.find(b => b.id === barangId);
+            if (item) {
+                item.stok += jumlah;
+                saveBarang(barang);
+                addTransaction('masuk', barangId, item.nama, jumlah, 'Manual');
+                showToast(`${jumlah} ${item.satuan} ${item.nama} berhasil ditambahkan`, 'success');
+                renderStockTable();
+                return true;
+            }
+            return false;
+        }
+
+        function removeStock(barangId, jumlah) {
+            const barang = getBarang();
+            const item = barang.find(b => b.id === barangId);
+            if (item && item.stok >= jumlah) {
+                item.stok -= jumlah;
+                saveBarang(barang);
+                addTransaction('keluar', barangId, item.nama, jumlah, 'Manual');
+                showToast(`${jumlah} ${item.satuan} ${item.nama} berhasil dikeluarkan`, 'success');
+                renderStockTable();
+                return true;
+            } else {
+                showToast(`Stok tidak mencukupi! (Sisa: ${item?.stok || 0})`, 'error');
+                return false;
+            }
+        }
+
+        function addNewItem(itemData) {
+            const barang = getBarang();
+            const newId = 'BR' + String(barang.length + 1).padStart(3, '0');
+            barang.push({ id: newId, kode: newId, stok: 0, ...itemData });
+            saveBarang(barang);
+            showToast(`${itemData.nama} berhasil ditambahkan`, 'success');
+            renderStockTable();
+        }
+
+        function renderStockTable() {
+            const barang = getBarang();
+            const searchTerm = document.getElementById('searchInput')?.value.toLowerCase() || '';
+            const filtered = barang.filter(b => b.nama.toLowerCase().includes(searchTerm) || b.kode.toLowerCase().includes(searchTerm));
+            
+            document.getElementById('stockTableBody').innerHTML = filtered.map(item => {
+                let dotColor = item.stok <= 0 ? 'red' : (item.stok <= item.minimal_stok ? 'yellow' : 'green');
+                return `
+                    <tr>
+                        <td>${item.kode}</td>
+                        <td><strong>${item.nama}</strong><br><small>${item.merk || '-'}</small></td>
+                        <td>${item.kategori}</td>
+                        <td><span class="stock-dot ${dotColor}"></span> ${item.stok} ${item.satuan}</td>
+                        <td>${item.lokasi || '-'}</td>
+                        <td>
+                            <button class="btn-outline" onclick="openAddStockModal('${item.id}', '${item.nama}')"><i class="fas fa-plus"></i></button>
+                            <button class="btn-outline" onclick="openRemoveStockModal('${item.id}', '${item.nama}')"><i class="fas fa-minus"></i></button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function openAddStockModal(id, nama) {
+            document.getElementById('addStockBarangId').value = id;
+            document.getElementById('addStockBarangName').textContent = nama;
+            document.getElementById('addStockJumlah').value = 1;
+            document.getElementById('addStockModal').classList.add('active');
+        }
+
+        function openRemoveStockModal(id, nama) {
+            const jumlah = prompt(`Masukkan jumlah ${nama} yang akan diambil:`, '1');
+            if (jumlah && parseInt(jumlah) > 0) {
+                removeStock(id, parseInt(jumlah));
+            }
+        }
+
+        function openAddItemModal() {
+            document.getElementById('addItemModal').classList.add('active');
+        }
+
+        function submitAddStock() {
+            const id = document.getElementById('addStockBarangId').value;
+            const jumlah = parseInt(document.getElementById('addStockJumlah').value);
+            if (jumlah > 0) {
+                addStock(id, jumlah, document.getElementById('addStockCatatan').value);
+                closeModal('addStockModal');
+                document.getElementById('addStockCatatan').value = '';
+            } else {
+                showToast('Jumlah harus lebih dari 0', 'error');
+            }
+        }
+
+        function submitAddItem() {
+            const newItem = {
+                nama: document.getElementById('newItemNama').value,
+                kategori: document.getElementById('newItemKategori').value,
+                merk: document.getElementById('newItemMerk').value,
+                lokasi: document.getElementById('newItemLokasi').value,
+                satuan: document.getElementById('newItemSatuan').value,
+                minimal_stok: parseInt(document.getElementById('newItemMinimal').value)
+            };
+            if (newItem.nama) {
+                addNewItem(newItem);
+                closeModal('addItemModal');
+                document.getElementById('newItemNama').value = '';
+                document.getElementById('newItemKategori').value = '';
+                document.getElementById('newItemMerk').value = '';
+                document.getElementById('newItemLokasi').value = '';
+            } else {
+                showToast('Nama barang wajib diisi!', 'error');
+            }
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function logout() {
+            localStorage.setItem('mks_current_user', JSON.stringify(null));
+            window.location.href = 'index.html';
+        }
+
+        function updateUserInfo() {
+            const user = getCurrentUser();
+            if (user) {
+                document.getElementById('userAvatar').textContent = user.avatar;
+                document.getElementById('userName').textContent = user.nama;
+            }
+        }
+
+        function checkAuth() {
+            if (!getCurrentUser()) window.location.href = 'index.html';
+        }
+
+        document.getElementById('searchInput')?.addEventListener('input', renderStockTable);
+        
+        if (checkAuth()) {
+            updateUserInfo();
+            renderStockTable();
+        }
+    </script>
+</body>
+</html>

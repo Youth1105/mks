@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - MKS Stock Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667EEA 0%, #764BA2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .login-card {
+            background: white;
+            border-radius: 32px;
+            padding: 40px;
+            width: 420px;
+            max-width: 90%;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .login-logo {
+            width: 60px;
+            height: 60px;
+            background: #3B82F6;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            font-size: 28px;
+            color: white;
+        }
+
+        .login-card h2 {
+            margin-bottom: 8px;
+            color: #1F2937;
+        }
+
+        .login-card p {
+            color: #6B7280;
+            font-size: 14px;
+        }
+
+        .login-card input, .login-card select {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #E5E7EB;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: #3B82F6;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            width: 100%;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+
+        .btn-primary:hover {
+            background: #2563EB;
+        }
+
+        .demo-info {
+            font-size: 12px;
+            color: #6B7280;
+            margin-bottom: 16px;
+            text-align: center;
+            background: #F3F4F6;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            border-radius: 12px;
+            background: white;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            z-index: 1100;
+            animation: slideIn 0.3s ease;
+        }
+
+        .toast-success {
+            background: #10B981;
+            color: white;
+        }
+
+        .toast-error {
+            background: #EF4444;
+            color: white;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="login-logo">
+                    <i class="fas fa-boxes"></i>
+                </div>
+                <h2>MKS Stock Management</h2>
+                <p>CV. Mitra Karya Solusindo</p>
+            </div>
+            
+            <div class="demo-info">
+                <strong>Demo Account:</strong><br>
+                Admin: admin / admin123<br>
+                Penjualan: penjualan / 123456<br>
+                PM: pm / 123456<br>
+                Teknisi: teknisi / 123456
+            </div>
+
+            <form id="loginForm">
+                <select id="divisiSelect" required>
+                    <option value="">Pilih Divisi / Role</option>
+                    <option value="admin">Administrator</option>
+                    <option value="penjualan">Divisi Penjualan</option>
+                    <option value="pm">Project Manager</option>
+                    <option value="teknisi">Teknisi Lapangan</option>
+                </select>
+                
+                <input type="text" id="username" placeholder="Username" required>
+                <input type="password" id="password" placeholder="Password" required>
+                
+                <button type="submit" class="btn-primary">Login ?</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // MOCK DATA & INITIALIZATION
+        // ============================================
+
+        // User data
+        const MOCK_USERS = [
+            { id: 1, username: 'admin', password: 'admin123', nama: 'Administrator', divisi: 'admin', avatar: 'AD' },
+            { id: 2, username: 'penjualan', password: '123456', nama: 'Budi Santoso', divisi: 'penjualan', avatar: 'BS' },
+            { id: 3, username: 'pm', password: '123456', nama: 'Andi Wijaya', divisi: 'pm', avatar: 'AW' },
+            { id: 4, username: 'teknisi', password: '123456', nama: 'Citra Dewi', divisi: 'teknisi', avatar: 'CD' }
+        ];
+
+        // Barang/Stock data
+        const MOCK_BARANG = [
+            { id: 'BR001', kode: 'BR001', nama: 'SSD NVMe 256GB', kategori: 'sparepart', stok: 12, minimal_stok: 5, lokasi: 'Rak A-01', satuan: 'unit', merk: 'Samsung' },
+            { id: 'BR002', kode: 'BR002', nama: 'RAM DDR4 8GB', kategori: 'sparepart', stok: 3, minimal_stok: 10, lokasi: 'Rak A-02', satuan: 'unit', merk: 'Corsair' },
+            { id: 'BR003', kode: 'BR003', nama: 'Kabel UTP 3m', kategori: 'konsumsi', stok: 2, minimal_stok: 10, lokasi: 'Rak B-01', satuan: 'meter', merk: 'Belden' },
+            { id: 'BR004', kode: 'BR004', nama: 'Mouse Wireless Logitech', kategori: 'perangkat_it', stok: 8, minimal_stok: 5, lokasi: 'Rak C-01', satuan: 'unit', merk: 'Logitech' },
+            { id: 'BR005', kode: 'BR005', nama: 'Keyboard Mechanical', kategori: 'perangkat_it', stok: 5, minimal_stok: 3, lokasi: 'Rak C-02', satuan: 'unit', merk: 'Rexus' },
+            { id: 'BR006', kode: 'BR006', nama: 'HDD External 1TB', kategori: 'sparepart', stok: 7, minimal_stok: 4, lokasi: 'Rak A-03', satuan: 'unit', merk: 'Western Digital' },
+            { id: 'BR007', kode: 'BR007', nama: 'Thermal Paste', kategori: 'konsumsi', stok: 15, minimal_stok: 3, lokasi: 'Rak B-02', satuan: 'tube', merk: 'Arctic' }
+        ];
+
+        // Projects
+        const MOCK_PROJECTS = [
+            { id: 'PRJ001', kode: 'PRJ001', nama: 'Pembangunan Jaringan Kantor Cabang', klien: 'PT Maju Jaya', status: 'berjalan' },
+            { id: 'PRJ002', kode: 'PRJ002', nama: 'Server Migration', klien: 'CV Teknologi Nusantara', status: 'berjalan' },
+            { id: 'PRJ003', kode: 'PRJ003', nama: 'Instalasi CCTV Gedung D', klien: 'Universitas Merdeka', status: 'perencanaan' }
+        ];
+
+        // Stock Requests
+        let MOCK_REQUESTS = [
+            { 
+                id: 'REQ001', 
+                project_id: 'PRJ001', 
+                project_nama: 'Pembangunan Jaringan Kantor Cabang',
+                teknisi_id: 4,
+                teknisi_nama: 'Citra Dewi',
+                tanggal: '2026-06-03',
+                status: 'pending',
+                items: [
+                    { barang_id: 'BR001', barang_nama: 'SSD NVMe 256GB', jumlah: 2, satuan: 'unit' },
+                    { barang_id: 'BR003', barang_nama: 'Kabel UTP 3m', jumlah: 10, satuan: 'meter' }
+                ],
+                catatan: 'Stok di gudang kosong, ambil dari proyek lama'
+            },
+            { 
+                id: 'REQ002', 
+                project_id: 'PRJ002', 
+                project_nama: 'Server Migration',
+                teknisi_id: 4,
+                teknisi_nama: 'Citra Dewi',
+                tanggal: '2026-06-02',
+                status: 'disetujui',
+                items: [
+                    { barang_id: 'BR002', barang_nama: 'RAM DDR4 8GB', jumlah: 4, satuan: 'unit' }
+                ],
+                catatan: 'Untuk upgrade server database'
+            }
+        ];
+
+        // Transaction History
+        let MOCK_TRANSACTIONS = [
+            { id: 'TRX001', tanggal: '2026-06-01', jenis: 'masuk', barang_nama: 'SSD NVMe 256GB', jumlah: 10, user: 'Budi Santoso', referensi: 'PO-001' },
+            { id: 'TRX002', tanggal: '2026-06-02', jenis: 'keluar', barang_nama: 'RAM DDR4 8GB', jumlah: 2, user: 'Citra Dewi', referensi: 'PRJ001' },
+            { id: 'TRX003', tanggal: '2026-06-03', jenis: 'keluar', barang_nama: 'Kabel UTP 3m', jumlah: 5, user: 'Citra Dewi', referensi: 'PRJ002' }
+        ];
+
+        // Initialize localStorage
+        function initMockData() {
+            if (!localStorage.getItem('mks_users')) {
+                localStorage.setItem('mks_users', JSON.stringify(MOCK_USERS));
+            }
+            if (!localStorage.getItem('mks_barang')) {
+                localStorage.setItem('mks_barang', JSON.stringify(MOCK_BARANG));
+            }
+            if (!localStorage.getItem('mks_projects')) {
+                localStorage.setItem('mks_projects', JSON.stringify(MOCK_PROJECTS));
+            }
+            if (!localStorage.getItem('mks_requests')) {
+                localStorage.setItem('mks_requests', JSON.stringify(MOCK_REQUESTS));
+            }
+            if (!localStorage.getItem('mks_transactions')) {
+                localStorage.setItem('mks_transactions', JSON.stringify(MOCK_TRANSACTIONS));
+            }
+            if (!localStorage.getItem('mks_current_user')) {
+                localStorage.setItem('mks_current_user', JSON.stringify(null));
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.innerHTML = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        // Initialize data
+        initMockData();
+
+        // Login handler
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const divisi = document.getElementById('divisiSelect').value;
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            const users = JSON.parse(localStorage.getItem('mks_users'));
+            const user = users.find(u => u.username === username && u.password === password && u.divisi === divisi);
+            
+            if (user) {
+                localStorage.setItem('mks_current_user', JSON.stringify(user));
+                showToast(`Selamat datang, ${user.nama}!`, 'success');
+                setTimeout(() => {
+                    window.location.href = 'dashboard.html';
+                }, 500);
+            } else {
+                showToast('Username, password, atau role tidak sesuai!', 'error');
+            }
+        });
+    </script>
+</body>
+</html>
